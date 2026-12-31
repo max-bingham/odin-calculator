@@ -154,3 +154,46 @@ I can fix this by making updateDisplayOption conditional on `selectedNumber` bei
 
 ### 6.2 Introduce equals button, consider refactor
 First I'll just define another callback to be associated with the equals button. I have a gut feeling I can refactor everything to have all operator buttons and the equals button under one set of objects that will help clean up the code, but I have to find their connection first.
+
+Lets revisit the algorithm we sketched above for the operator buttons above:
+- 0. Initial: selectedNumber is always volatile, only exists when displayedNumber != ""
+- 1. Type a number, it gets stored in selectedNumber 
+- 2. Select an operator or equals.
+- 3. If a number is stored, there must also be an operator stored, in that case do
+     operate(storedNumber, selectedNumber, selectedOperator) and assign this to stored.
+- 4. If no number is stored, assign to stored selectedNumber. 
+- 5. **If an operator was selected**, assign it to selectedOperator and reset selectedNumber, the user can then type a new number to be operated on with their selected operator and storedNumber.
+- 6. **Else, if equals was selected**, display the storedNumber and reset selectedOperator and selectedNumber, the user can then pick an operator to apply to the storedNumber.
+
+When we hit the operator sign, any stored operation is carried out and logged below the input box. When we hit the equals sign, any stored operation is carried out and logged below the input box. The difference is that, if we consider the equals sign to be an operator, the "stored operation" to be carried out when we next select an operation is simple to leave storedNumber unchanged.
+
+Here's my fix, enter the trivial function, implemented alongside our operator functions like so:
+```js
+function trivial(x) {
+    return x;
+}
+
+function operate(x,y,operator) {
+    if (operator != trivial) {
+        return operator(x,y);
+    }
+    else {
+        return x;
+    }
+}
+```
+Then when someone clicks an operator button, or equals, call this
+```js 
+function updateDisplayOperation(event, operator) {
+    if (storedNumber) {
+        storedNumber = operate(storedNumber, selectedNumber, selectedOperator);
+    } else {
+        storedNumber = selectedNumber;
+    }
+    selectedOperator = operator;
+    selectedNumber = undefined;
+    displayedNumber = "";
+    displayedNumberBox.textContent = "[INPUT]";
+    storedNumberBox.textContent = storedNumber;
+}
+```
