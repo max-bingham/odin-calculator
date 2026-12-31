@@ -103,3 +103,54 @@ for (const numberButton of numberButtons) {
 };
 ```
 Essentially provides all the functionality we need for the number buttons. It will be the option buttons that contain the funtionality to write to `storedNumber` and call the operator functions.
+
+## Step 6
+Now we need to introduce the functionality of the option buttons. I've branched off because I might need to adjust the HTML a little. Let's consider how the buttons differ.
+
+### Operator buttons
+$+,-,\times,\div$ should all do basically the same thing. Once pressed, the value of `selectedNumber` is assigned to `storedNumber` (the element `storedNumberBox` should update whenever this occurs), the value of `selectedOperator` is assigned to one of the operator functions associated to the button, and we can either clear the display or write something (schematically represent by) [storedNumber selectedOperator ...] (TBD).
+
+That is, assuming we are only doing one operation. Consider doing two:
+- 1. user types -> displayNumber and selectedNumber update
+- 2. user selects operator -> storedNumber updates, selectedOperator updates, selectedNumber is reset, display unchanged
+- 3. user types -> display resets, displayNumber and selectedNumber update
+- 4. user selects another operator -> storedNumber needs to update according to the stored and selected numbers and operator, then update selectedOperator and reset selectedNumber, display the result of stored number
+- 5. user types -> display resets, displayNumber and selectedNumber update
+- 6. repeat
+
+Step 4 should be the generic behaviour of an operator button. If storedNumber is undefined when an operator is clicked, storedNumber is assigned to selectedNumber. If storedNumber *is* defined, it updates to operate(storedNumber, selectedNumber, selectedOperator). 
+
+we can check this with 
+```js
+if (storedNumber) {} //  storedNumber == false if undefined
+```
+### Equals button
+When we hit $=$, we want the displayed result to be in correspondence with the value determined by 
+```js
+operate(storedNumber, selectedNumber, selectedOperator)
+```
+The user may wish to continue operating on a number (ANS on a typical calculator) after they've hit $=$, so not only should `displayedNumber` be in correspondence with the above, so should `storedNumber`. That way the user can continue to operate provided the operator buttons work as defined above. 
+
+The behaviour of this button is then identical to the operator buttons. 
+
+I'll begin by simply adding functionality to the $+$ button, `optionButtons[4]`, and see if I can generalise the process.
+
+### Clear button
+For the sake of debugging easily, let me quickly implement the clear button. The functionality should be simple, reset all global variables and the display box's text content.
+
+### 6.1 First implementation, process and issues
+I have assigned to each operator button an event listener that calls the relevant operator function. This is how it works right now for the $+$ button:
+- 1. The button is clicked, calling `updateDisplayOption( ... ,add)`
+- 2. selectedNumber (the number on display) is combined with storedNumber and selectedOperator (if defined) and storedNumber is assigned accordingly
+- 3. selectedOperator is then assigned to `add()`
+- 4. selectedNumber is reset to `undefined`
+- 5. displayNumber is reset to `""`
+
+There is an issue here, if one attempts to click another operator button without typing a new number in, step 2 in the above breaks it. There are two cases:
+- storedNumber undefined (you use an operator before typing any number)
+- if storedNumber is defined, double clicking calls `operate(storedNumber, undefined, add)`, which returns `NaN`. 
+
+I can fix this by making updateDisplayOption conditional on `selectedNumber` being defined, temporarily logging a message to console that says "please enter a number".
+
+### 6.2 Introduce equals button, consider refactor
+First I'll just define another callback to be associated with the equals button. I have a gut feeling I can refactor everything to have all operator buttons and the equals button under one set of objects that will help clean up the code, but I have to find their connection first.
