@@ -52,4 +52,54 @@ This suggests introducing a new string valued variable which is to be displayed 
 The way I want the display to work will probably change from here, but the logic for the other 3 variables seems good.
 
 ### 5.1 Implementing the logic
-I think it will be useful for debugging to split the display in half, so that `storedNumber` is visible as well as `displayedNumber`. I'll add two `<span>` elements to the display container.
+I think it will be useful for debugging to split the display in half, so that `storedNumber` is visible as well as `displayedNumber`. I'll add two `<div>` elements to the display container.
+
+The first step when doing a calculation is to start typing numbers, so we need to update `displayedNumber` whenever a button is pressed, and we need to make the `textContent` of the `displayed-number` container equal to this whenever a button is pressed.
+
+number button click -> update `displayedNumber` -> write to displayed-number container -> update `selectedNumber`
+
+This will need an event listener for all the number buttons.
+
+Naturally, I'll create JavaScript variables for all the buttons and display containers. 
+
+Due to the way I structured my page, when I pass 
+```js
+const numberButtons = document.querySelectorAll(".number");
+```
+the first node in this NodeList corresponds to the number 7. Here is some code that adds functionality to the 7 button, updating `displayedNumber` and `selectedNumber`:
+```js
+function updateDisplay(event, number) {
+    displayedNumber = displayedNumber.concat("", String(number));
+    displayedNumberBox.textContent = displayedNumber
+    selectedNumber = Number(displayedNumber);
+    // console.log(displayedNumber);
+    // console.log(selectedNumber);
+}
+
+numberButtons[0].addEventListener("click", e => updateDisplay(e,7));
+```
+while `updateDisplay()` is a robust function, I don't want to write a whole line of code for each event listener for each button.
+
+Instead of reorganising the HTML, I can get the integer corresponding to each button like this 
+```js
+Number(numberButtons[4].textContent) // 5
+```
+And pass that value to `updateDisplay()` when any node in `numberButtons` is selected.
+
+The number buttons now update the display and the value of `selectedNumber`. Because the number buttons and option butters will update the display in different ways, it makes sense to rename updateDisplay to `updateDisplayNumber`, we will have to define another function `updateDisplayOption` to be called when pressing one of the option buttons.
+
+The code
+```js
+function updateDisplayNumber(event, number) {
+    displayedNumber = displayedNumber.concat("", String(number));
+    displayedNumberBox.textContent = displayedNumber
+    selectedNumber = Number(displayedNumber);
+}
+
+for (const numberButton of numberButtons) {
+    numberButton.addEventListener("click", e => (
+        updateDisplayNumber(e, Number(numberButton.textContent))
+    ));
+};
+```
+Essentially provides all the functionality we need for the number buttons. It will be the option buttons that contain the funtionality to write to `storedNumber` and call the operator functions.

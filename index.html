@@ -8,7 +8,10 @@
     <script src="scripts.js" defer></script>
 </head>
 <body>
-    <div id="display">0123456789</div>
+    <div id="display">
+        <div id="displayed-number">[]</div>
+        <div id="stored-number">NULL</div>
+    </div>
     <div id="buttons">
         <div id="numbers">
             <div>
@@ -32,19 +35,19 @@
         </div>
         <div id="options">
             <div>
-                <button id="delete">DEL</button>
-                <button id="clear">C</button>
+                <button class="option" id="delete">DEL</button>
+                <button class="option" id="clear">C</button>
             </div>
             <div>
-                <button id="multiply">X</button>
-                <button id="divide">/</button>
+                <button class="option" id="multiply">X</button>
+                <button class="option" id="divide">/</button>
             </div>
             <div>
-                <button id="add">+</button>
-                <button id="subtract">-</button>
+                <button class="option" id="add">+</button>
+                <button class="option" id="subtract">-</button>
             </div>
             <div>
-                <button id="calculate">=</button>
+                <button class="option" id="calculate">=</button>
             </div>
         </div>
     </div>
