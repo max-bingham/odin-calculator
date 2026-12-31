@@ -14,3 +14,42 @@ Define a function `operate()` that takes an ordered pair of numbers and one of o
 Create the visual layout of the calculator in HTML, it comprises of buttons and a container for the display.
 
 I've used nested `div` elements to resemble the common layout of a physical calculator, and filled the display container with some numbers as a placeholder.
+
+## Step 5
+Create functions that update the global variables when clicked. Update the display appropriately when buttons are clicked. 
+
+We need to consider the logic of the script now, when you are typing on a calculator, the number you're currently typing in is displayed. When you select an operator (+,-,/ or X) that number is then stored, as is your chosen operation. You then type a new number that is displayed. 
+
+You can either choose a new operator (like doing 2+2+2+2-...) or select `=`. When sequencially introducing new operators, `storedNumber` should be updated to represent the result of previous calculations.
+
+Let's go through the logic of calculating $(A \times B) + C$ in terms of our variables:
+
+- User selects A, `selectedNumber = A` and display reads A
+- User selects $\times$, `storedNumber = A` and `selectedOperator = multiply()`, display is cleared
+- User selects B, `selectedNumber = B` and display reads B
+- User selects $+$, `storedNumber = multiply(A,B)` and `selectedOperator = add()` and the display now reads the outcome of the operation that occurred
+- User selects C, `selectedNumber = C` and display now reads C (clears then displays)
+- User selects $=$, now the display should contain the outcome of
+```js
+operate(storedNumber, selectedNumber, selectedOperator)
+```
+which is
+```js
+add(multiply(A,B),C)
+```
+- The user may then continue to operate on this answer, so we would then expect
+```js
+storedNumber = operate(storedNumber, selectedNumber, selectedOperator)
+```
+whenever `=` is selected.
+
+This suggests introducing a new string valued variable which is to be displayed and continuously updated with user input. All the logic is contained in the previously defined variables, but the display works differently. The `=` option has a different behaviour to the arithmetic operators.
+
+**Note**: the process of *selecting* the numbers A, B and C is non trivial. Selecting A could involve hitting multiple number buttons. 
+
+**Idea**: Define the display variable, this is string valued and is made by concatenating string numbers as the user hits number buttons. When a user selects an option button, that string is converted into an integer and assigned to `storedNumber`. I will define this as `displayedNumber`.
+
+The way I want the display to work will probably change from here, but the logic for the other 3 variables seems good.
+
+### 5.1 Implementing the logic
+I think it will be useful for debugging to split the display in half, so that `storedNumber` is visible as well as `displayedNumber`. I'll add two `<span>` elements to the display container.
