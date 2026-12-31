@@ -86,7 +86,7 @@ Number(numberButtons[4].textContent) // 5
 ```
 And pass that value to `updateDisplay()` when any node in `numberButtons` is selected.
 
-The number buttons now update the display and the value of `selectedNumber`. Because the number buttons and option butters will update the display in different ways, it makes sense to rename updateDisplay to `updateDisplayNumber`, we will have to define another function `updateDisplayOption` to be called when pressing one of the option buttons.
+The number buttons now update the display and the value of `selectedNumber`. Because the number buttons and option butters will update the display in different ways, it makes sense to rename updateDisplay to `updateDisplayNumber`, we will have to define another function `updateDisplayOperation` to be called when pressing one of the option buttons.
 
 The code
 ```js
@@ -140,7 +140,7 @@ For the sake of debugging easily, let me quickly implement the clear button. The
 
 ### 6.1 First implementation, process and issues
 I have assigned to each operator button an event listener that calls the relevant operator function. This is how it works right now for the $+$ button:
-- 1. The button is clicked, calling `updateDisplayOption( ... ,add)`
+- 1. The button is clicked, calling `updateDisplayOperation( ... ,add)`
 - 2. selectedNumber (the number on display) is combined with storedNumber and selectedOperator (if defined) and storedNumber is assigned accordingly
 - 3. selectedOperator is then assigned to `add()`
 - 4. selectedNumber is reset to `undefined`
@@ -150,9 +150,9 @@ There is an issue here, if one attempts to click another operator button without
 - storedNumber undefined (you use an operator before typing any number)
 - if storedNumber is defined, double clicking calls `operate(storedNumber, undefined, add)`, which returns `NaN`. 
 
-I can fix this by making updateDisplayOption conditional on `selectedNumber` being defined, temporarily logging a message to console that says "please enter a number".
+I can fix this by making updateDisplayOperation conditional on `selectedNumber` being defined, temporarily logging a message to console that says "please enter a number".
 
-### 6.2 Introduce equals button, consider refactor
+### 6.2 Introduce equals button
 First I'll just define another callback to be associated with the equals button. I have a gut feeling I can refactor everything to have all operator buttons and the equals button under one set of objects that will help clean up the code, but I have to find their connection first.
 
 Lets revisit the algorithm we sketched above for the operator buttons above:
@@ -197,3 +197,4 @@ function updateDisplayOperation(event, operator) {
     storedNumberBox.textContent = storedNumber;
 }
 ```
+And it works as a standard calculator should.

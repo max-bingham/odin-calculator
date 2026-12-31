@@ -14,18 +14,13 @@ function divide(x, y) {
     if (y != 0) {
         return (x / y);
     } else {
-        return ("Nice try, bozo, click C to try again")
+        return ("Good one, bozo, press C to restart")
     }
 }
 
 function trivial(x) {
     return x;
 }
-
-let storedNumber;
-let selectedOperator;
-let selectedNumber;
-let displayedNumber = "";
 
 function operate(x,y,operator) {
     if (operator != trivial) {
@@ -35,6 +30,11 @@ function operate(x,y,operator) {
         return x;
     }
 }
+
+let storedNumber;
+let selectedOperator;
+let selectedNumber;
+let displayedNumber = "";
 
 const numberButtons = document.querySelectorAll(".number");
 const optionButtons = document.querySelectorAll(".option");
@@ -54,29 +54,30 @@ for (const numberButton of numberButtons) {
     ));
 };
 
-// 
-
 function updateDisplayOperation(event, operator) {
-    if (storedNumber) {
-        storedNumber = operate(storedNumber, selectedNumber, selectedOperator);
-    } else {
-        storedNumber = selectedNumber;
-    }
-    selectedOperator = operator;
-    selectedNumber = undefined;
-    displayedNumber = "";
+    if (selectedNumber != undefined) {
+        if (storedNumber) {
+            storedNumber = operate(storedNumber, selectedNumber, selectedOperator);
+        } else {
+            storedNumber = selectedNumber;
+        }
+        selectedOperator = operator;
+        selectedNumber = undefined;
+        displayedNumber = "";
+        } 
     displayedNumberBox.textContent = "[INPUT]";
     storedNumberBox.textContent = storedNumber;
 }
 
-optionButtons[4].addEventListener("click", e => updateDisplayOperation(e, add));
-optionButtons[2].addEventListener("click", e => updateDisplayOperation(e, multiply));
-optionButtons[3].addEventListener("click", e => updateDisplayOperation(e, divide));
-optionButtons[5].addEventListener("click", e => updateDisplayOperation(e, subtract));
-optionButtons[6].addEventListener("click", e => updateDisplayOperation(e, trivial));
-
-// clear button functionality
-function clear(event) {
+function clear() {
+    // Punishment for attempted divide by zero
+    if (storedNumber == 'Good one, bozo, press C to restart') {
+        const punishment = document.createElement("p");
+        const body = document.querySelector('body')
+        punishment.textContent = "You're a wasteman";
+        punishment.setAttribute("style", "font-size: 48px");
+        body.appendChild(punishment);
+    }
     storedNumber = undefined;
     selectedOperator = undefined;
     selectedNumber = undefined;
@@ -85,4 +86,9 @@ function clear(event) {
     storedNumberBox.textContent = "NULL";
 }
 
-optionButtons[1].addEventListener("click", e => clear(e));
+optionButtons[4].addEventListener("click", e => updateDisplayOperation(e, add));
+optionButtons[2].addEventListener("click", e => updateDisplayOperation(e, multiply));
+optionButtons[3].addEventListener("click", e => updateDisplayOperation(e, divide));
+optionButtons[5].addEventListener("click", e => updateDisplayOperation(e, subtract));
+optionButtons[6].addEventListener("click", e => updateDisplayOperation(e, trivial));
+optionButtons[1].addEventListener("click", e => clear());
