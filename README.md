@@ -185,16 +185,18 @@ function operate(x,y,operator) {
 Then when someone clicks an operator button, or equals, call this
 ```js 
 function updateDisplayOperation(event, operator) {
-    if (storedNumber) {
-        storedNumber = operate(storedNumber, selectedNumber, selectedOperator);
-    } else {
-        storedNumber = selectedNumber;
-    }
+    if (selectedNumber != undefined) {
+        if (storedNumber) {
+            storedNumber = operate(storedNumber, selectedNumber, selectedOperator);
+        } else {
+            storedNumber = selectedNumber;
+        }
+        selectedNumber = undefined;
+        displayedNumber = "";
+    } 
     selectedOperator = operator;
-    selectedNumber = undefined;
-    displayedNumber = "";
     displayedNumberBox.textContent = "[INPUT]";
     storedNumberBox.textContent = storedNumber;
 }
 ```
-And it works as a standard calculator should.
+And it works as it should.

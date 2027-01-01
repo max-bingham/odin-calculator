@@ -61,10 +61,10 @@ function updateDisplayOperation(event, operator) {
         } else {
             storedNumber = selectedNumber;
         }
-        selectedOperator = operator;
         selectedNumber = undefined;
         displayedNumber = "";
-        } 
+    } 
+    selectedOperator = operator;
     displayedNumberBox.textContent = "[INPUT]";
     storedNumberBox.textContent = storedNumber;
 }
